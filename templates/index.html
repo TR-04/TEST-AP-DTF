@@ -13,8 +13,8 @@
       <p class="eyebrow">Tramage DTF Photo</p>
       <h1>Préparez vos photos pour l’impression DTF</h1>
       <p class="lead">Tramage pour un marquage plus souple, gestion du blanc et export prêt à imprimer.</p>
-      <div id="upload-zone" class="dropzone" tabindex="0" role="button" aria-label="Importer des photos">
-        <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <div id="upload-zone" class="dropzone" tabindex="0" role="button" aria-label="Importer une photo à préparer">
+        <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
         <strong>Glissez une photo ici ou cliquez pour parcourir</strong>
         <span>JPG, PNG ou WebP • Max 50 Mo</span>
       </div>
@@ -24,19 +24,168 @@
   </header>
 
   <main class="container">
-    <section class="composer">
+    <section id="photo-workspace" class="photo-workspace" hidden>
+      <div class="workspace-header">
+        <div>
+          <h2>Préparation de la photo</h2>
+          <p id="photo-original-meta" class="muted"></p>
+        </div>
+        <div class="actions compact-actions">
+          <a href="#planche-dtf" class="secondary">Composer une planche</a>
+          <button id="new-photo" class="secondary" type="button">Nouvelle photo</button>
+        </div>
+      </div>
+      <div class="workspace-grid">
+        <section class="photo-preview-panel" aria-label="Aperçu de production à 300 DPI">
+          <div class="view-tabs" role="group" aria-label="Vues de contrôle">
+            <button type="button" data-view="after" class="active">Sur textile</button>
+            <button type="button" data-view="transparent">Damier</button>
+            <button type="button" data-view="removed">Zones retirées</button>
+            <button type="button" data-view="comparison">Avant/Après</button>
+            <button type="button" data-view="white">Sous-couche blanche</button>
+          </div>
+          <p id="photo-preview-meta" class="preview-meta">Image source — générez un aperçu dans Tramer.</p>
+          <div id="photo-preview-stage" class="photo-preview-stage">
+            <img id="photo-preview" alt="Aperçu de la photo DTF">
+          </div>
+          <p id="photo-preview-help" class="help">Le damier et les surbrillances de contrôle ne sont pas exportés.</p>
+        </section>
+
+        <aside class="photo-controls">
+          <div class="control-tabs" role="tablist" aria-label="Étapes de préparation">
+            <button type="button" class="active" data-tab="prepare">Préparer</button>
+            <button type="button" data-tab="halftone">Tramer</button>
+            <button type="button" data-tab="export">Exporter</button>
+          </div>
+
+          <div id="tab-prepare" class="tab-panel" role="tabpanel">
+            <label>Largeur d’impression (cm)
+              <input id="print-width" type="number" value="25" min="5" max="60" step="0.5">
+            </label>
+            <p id="final-dimensions" class="help"></p>
+            <fieldset>
+              <legend>Couleur du textile</legend>
+              <div class="color-swatches">
+                <button type="button" data-color="#FFFFFF" style="--swatch:#FFFFFF" title="Blanc"></button>
+                <button type="button" data-color="#1a1a1a" style="--swatch:#1a1a1a" title="Noir"></button>
+                <button type="button" data-color="#808080" style="--swatch:#808080" title="Gris"></button>
+                <button type="button" data-color="#1B2A4A" style="--swatch:#1B2A4A" title="Marine"></button>
+                <button type="button" data-color="#C0392B" style="--swatch:#C0392B" title="Rouge"></button>
+                <button type="button" data-color="#27AE60" style="--swatch:#27AE60" title="Vert"></button>
+                <button type="button" data-color="#2980B9" style="--swatch:#2980B9" title="Bleu royal"></button>
+                <input id="textile-color" type="color" value="#FFFFFF" title="Couleur libre">
+              </div>
+            </fieldset>
+            <label class="checkbox"><input id="remove-bg" type="checkbox"> Retirer le fond uni</label>
+            <label>Tolérance du fond
+              <input id="bg-tolerance" type="number" value="20" min="5" max="80" step="1">
+            </label>
+            <p class="help">Pour un détourage complexe, un logiciel dédié donnera de meilleurs résultats.</p>
+            <fieldset>
+              <legend>Amélioration</legend>
+              <div class="settings-grid compact-grid">
+                <label>Luminosité <input class="enhance" data-key="brightness" type="number" value="0" min="-50" max="50"></label>
+                <label>Contraste <input class="enhance" data-key="contrast" type="number" value="0" min="-50" max="50"></label>
+                <label>Saturation <input class="enhance" data-key="saturation" type="number" value="0" min="-50" max="50"></label>
+                <label>Netteté <input class="enhance" data-key="sharpness" type="number" value="0" min="0" max="100"></label>
+                <label>Éclaircir les ombres <input class="enhance" data-key="shadowLift" type="number" value="0" min="0" max="100"></label>
+              </div>
+              <div class="actions compact-actions">
+                <button id="enhance-auto" class="secondary" type="button">Auto</button>
+                <button id="enhance-reset" class="secondary" type="button">Réinitialiser</button>
+              </div>
+            </fieldset>
+          </div>
+
+          <div id="tab-halftone" class="tab-panel" role="tabpanel" hidden>
+            <button id="generate-preview" class="primary full-width" type="button">Générer l’aperçu à 300 DPI</button>
+            <fieldset>
+              <legend>Préréglages</legend>
+              <div class="preset-grid">
+                <button type="button" data-preset="souple"><strong>Souple</strong><span>35 LPI · moins d’encre</span></button>
+                <button type="button" data-preset="equilibre"><strong>Équilibré</strong><span>30 LPI · compromis</span></button>
+                <button type="button" data-preset="details"><strong>Détails / Visage</strong><span>25 LPI · points fins</span></button>
+              </div>
+            </fieldset>
+            <div class="settings-grid compact-grid">
+              <label>Finesse (LPI) <input id="lpi" type="number" value="30" min="20" max="45" step="1"></label>
+              <label>Angle de trame (°) <input id="halftone-angle" type="number" value="22.5" min="0" max="45" step="0.5"></label>
+              <label>Intensité (%) <input id="halftone-intensity" type="number" value="100" min="50" max="150" step="5"></label>
+              <label>Taille min. point (mm) <input id="min-dot-mm" type="number" value="0.5" min="0.2" max="1" step="0.05"></label>
+              <label>Points trop petits
+                <select id="min-dot-action">
+                  <option value="enlarge">Grossir</option>
+                  <option value="remove">Supprimer</option>
+                </select>
+              </label>
+              <label>Rétraction du blanc (mm) <input id="white-retract" type="number" value="0.1" min="0" max="0.5" step="0.02"></label>
+            </div>
+            <details class="advanced">
+              <summary>Options avancées</summary>
+              <fieldset>
+                <legend>Évider la couleur du textile</legend>
+                <label class="checkbox"><input id="knockout-enabled" type="checkbox"> Activer l’évidement</label>
+                <label>Force (%) <input id="knockout-strength" type="number" value="100" min="0" max="100" step="5"></label>
+                <label>Tolérance couleur (%) <input id="knockout-tolerance" type="number" value="12" min="0" max="40"></label>
+              </fieldset>
+              <fieldset>
+                <legend>Fondu des bords · sans fond blanc</legend>
+                <label class="checkbox"><input id="edge-enabled" type="checkbox"> Activer le fondu</label>
+                <div class="checkbox-grid">
+                  <label class="checkbox"><input id="edge-left" type="checkbox" checked> Gauche</label>
+                  <label class="checkbox"><input id="edge-right" type="checkbox" checked> Droite</label>
+                  <label class="checkbox"><input id="edge-top" type="checkbox"> Haut</label>
+                  <label class="checkbox"><input id="edge-bottom" type="checkbox"> Bas</label>
+                </div>
+                <label>Largeur du fondu (%) <input id="edge-width" type="number" value="15" min="1" max="45"></label>
+              </fieldset>
+              <fieldset>
+                <legend>Anti-haze · fondus PNG</legend>
+                <label class="checkbox"><input id="transparency-enabled" type="checkbox"> Activer l’anti-haze</label>
+                <label>Nettoyage des opacités (%) <input id="transparency-cutoff" type="number" value="0" min="0" max="25"></label>
+                <label>Gamma du fondu <input id="transparency-gamma" type="number" value="1" min="0.3" max="3" step="0.05"></label>
+                <label>Décontamination du blanc (%) <input id="transparency-matte" type="number" value="0" min="0" max="100" step="5"></label>
+              </fieldset>
+              <fieldset>
+                <legend>Protection des détails</legend>
+                <p class="help">Peignez les zones à conserver en aplat. Le masque est facultatif.</p>
+                <canvas id="protection-canvas" width="300" height="180" aria-label="Masque de protection"></canvas>
+                <div class="actions compact-actions">
+                  <button id="clear-protection" class="secondary" type="button">Effacer le masque</button>
+                </div>
+              </fieldset>
+            </details>
+          </div>
+
+          <div id="tab-export" class="tab-panel" role="tabpanel" hidden>
+            <p class="help">Le PNG couleur contient les mêmes points que la vue Damier. La couche blanche est exportée séparément : noir = blanc imprimé.</p>
+            <label class="checkbox"><input id="generate-test-sheet" type="checkbox" checked> Générer la planche de test</label>
+            <button id="export-photo" class="primary full-width" type="button">Exporter à 300 DPI</button>
+            <div id="photo-export-results" class="export-results" hidden>
+              <p id="photo-export-stats" class="muted"></p>
+              <div class="actions vertical-actions">
+                <a id="color-download" class="secondary" download>PNG Couleur transparent</a>
+                <a id="white-download" class="secondary" download>PNG Couche blanche</a>
+                <a id="test-sheet-download" class="secondary" download>Planche de test (Plein / 25 / 30 / 35 LPI)</a>
+                <button id="add-to-bank" class="primary" type="button">Ajouter à ma planche DTF</button>
+              </div>
+            </div>
+          </div>
+          <p id="photo-status" class="status" role="status"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="planche-dtf" class="composer">
       <div class="section-heading">
         <h2>Composeur de planches DTF</h2>
         <p>Vos visuels restent séparés du fichier de production. Choisissez ceux à placer, sans tri automatique par mode.</p>
       </div>
 
       <section class="panel">
-        <div class="panel-heading">
-          <span class="step">1</span>
-          <h3>Banque de visuels — cette session</h3>
-        </div>
+        <div class="panel-heading"><span class="step">1</span><h3>Banque de visuels — cette session</h3></div>
         <p class="muted">PNG, JPG, WebP · 50 Mo/image · originaux non modifiés</p>
-        <p>Importez vos fichiers prêts à imprimer, ou ajoutez une photo tramée depuis son export ci-dessus. Aucun détourage automatique ici : un fond blanc opaque reste imprimable. Banque non sauvegardée entre les sessions ; gardez vos originaux.</p>
+        <p>Importez vos fichiers prêts à imprimer, ou ajoutez une photo tramée depuis son export ci-dessus. Aucun détourage automatique ici : un fond blanc opaque reste imprimable.</p>
         <div id="bank-dropzone" class="dropzone compact" tabindex="0" role="button" aria-label="Importer des visuels dans la banque">
           <input id="bank-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
           <span>Déposez plusieurs images ici pour composer votre première planche.</span>
@@ -45,38 +194,22 @@
       </section>
 
       <section class="panel">
-        <div class="panel-heading">
-          <span class="step">2</span>
-          <h3>Réglages de la planche</h3>
-        </div>
+        <div class="panel-heading"><span class="step">2</span><h3>Réglages de la planche</h3></div>
         <div class="settings-grid">
-          <label>Largeur utile (cm)
-            <input id="width-cm" type="number" value="58" min="1" step="0.1">
-          </label>
-          <label>Distance entre visuels (mm)
-            <input id="spacing-mm" type="number" value="10" min="0" step="1">
-          </label>
-          <label>Marge extérieure (mm)
-            <input id="margin-mm" type="number" value="10" min="0" step="1">
-          </label>
-          <label class="checkbox">
-            <input id="allow-rotation" type="checkbox">
-            Autoriser la rotation à 90°
-          </label>
+          <label>Largeur utile (cm)<input id="width-cm" type="number" value="58" min="5" max="120" step="0.1"></label>
+          <label>Distance entre visuels (mm)<input id="spacing-mm" type="number" value="5" min="0" max="50" step="0.1"></label>
+          <label>Marge extérieure (mm)<input id="margin-mm" type="number" value="0" min="0" max="50" step="0.1"></label>
+          <label class="checkbox"><input id="allow-rotation" type="checkbox" checked> Autoriser la rotation à 90°</label>
         </div>
-        <p class="help">58 cm par défaut pour réserver de la place à la bande quadri + blanc latérale sur votre laize de 59 cm. Cette bande reste gérée dans le logiciel d’impression.</p>
-        <p class="help">Placement automatique par rectangles, sans déformation ni réduction des dimensions. L’espacement inclut les marges transparentes du fichier. Maximum 200 exemplaires et 100 mégapixels par planche.</p>
-        <p class="help">TIFF CMJN à 300 DPI avec profil incorporé. La conversion peut modifier les couleurs : contrôlez avec votre profil et vos réglages RIP. Aucun miroir ajouté ; gérez-le dans le RIP.</p>
+        <p class="help">58 cm par défaut pour réserver de la place à la bande quadri + blanc latérale sur votre laize de 59 cm.</p>
+        <p class="help">Placement automatique par rectangles, sans déformation. Maximum 200 exemplaires et 100 mégapixels par planche.</p>
+        <p class="help">TIFF CMJN à 300 DPI avec profil incorporé. Aucun miroir ajouté ; gérez-le dans le RIP.</p>
         <button id="compute-button" class="primary" type="button">Calculer le placement</button>
       </section>
 
       <section class="panel">
-        <div class="panel-heading">
-          <span class="step">3</span>
-          <h3>Placement et fichier de production</h3>
-        </div>
+        <div class="panel-heading"><span class="step">3</span><h3>Placement et fichier de production</h3></div>
         <p class="muted">Fond de visualisation uniquement</p>
-        <p>Sélectionnez vos visuels pour afficher leur placement.</p>
         <div id="preview-placeholder" class="preview-placeholder">L’aperçu du placement apparaîtra ici.</div>
         <img id="sheet-preview" class="sheet-preview" alt="Aperçu du placement de la planche DTF" hidden>
         <div id="sheet-stats" class="sheet-stats" hidden></div>
@@ -84,7 +217,7 @@
           <a id="white-link" class="secondary" target="_blank" rel="noopener" hidden>Consulter le canal blanc</a>
           <a id="export-link" class="primary" download hidden>Télécharger le TIFF CMJN + blanc</a>
         </div>
-        <p class="help">Aperçu du placement. Les cadres, numéros et le fond d’affichage ne sont pas imprimés. Le canal blanc du fichier final est consultable après génération.</p>
+        <p class="help">Aperçu du placement. Les cadres, numéros et le fond d’affichage ne sont pas imprimés.</p>
       </section>
     </section>
     <div id="app-error" class="error" role="alert" hidden></div>

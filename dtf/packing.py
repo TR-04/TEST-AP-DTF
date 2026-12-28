@@ -20,6 +20,11 @@ class VisualInfo:
     name: str
     width_px: int
     height_px: int
+    width_cm: float | None = None
+    locked_size: bool = False
+    white_mode: str = "full"
+    white_threshold: int = 230
+    retract_mm: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -76,10 +81,21 @@ def px_to_mm(value_px: int) -> float:
     return value_px / DPI * MM_PER_INCH
 
 
+def _dimensions(visual: VisualInfo) -> tuple[int, int]:
+    if visual.locked_size or visual.width_cm is None:
+        return visual.width_px, visual.height_px
+    if not math.isfinite(visual.width_cm) or visual.width_cm <= 0:
+        raise LayoutError(f"La largeur de « {visual.name} » doit être supérieure à 0 cm.")
+    width_px = mm_to_px(visual.width_cm * 10)
+    height_px = max(1, int(round(visual.height_px * width_px / visual.width_px)))
+    return width_px, height_px
+
+
 def _orientations(visual: VisualInfo, allow_rotation: bool) -> list[tuple[int, int, bool]]:
-    orientations = [(visual.width_px, visual.height_px, False)]
-    if allow_rotation and visual.width_px != visual.height_px:
-        orientations.append((visual.height_px, visual.width_px, True))
+    width_px, height_px = _dimensions(visual)
+    orientations = [(width_px, height_px, False)]
+    if allow_rotation and width_px != height_px:
+        orientations.append((height_px, width_px, True))
     return orientations
 
 
