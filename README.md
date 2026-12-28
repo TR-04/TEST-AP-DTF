@@ -2,6 +2,8 @@
 
 Application web locale de préparation de photos pour impression DTF textile.
 
+![Aperçu de l’application DTF](docs/apercu-application.png)
+
 ## Fonctionnalités
 
 - Import de plusieurs images JPG, PNG ou WebP jusqu’à 50 Mo par image.
