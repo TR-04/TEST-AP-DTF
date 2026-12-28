@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tramage DTF Photo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="eyebrow">Tramage DTF Photo</p>
+      <h1>Préparez vos photos pour l’impression DTF</h1>
+      <p class="lead">Tramage pour un marquage plus souple, gestion du blanc et export prêt à imprimer.</p>
+      <div id="upload-zone" class="dropzone" tabindex="0" role="button" aria-label="Importer des photos">
+        <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <strong>Glissez une photo ici ou cliquez pour parcourir</strong>
+        <span>JPG, PNG ou WebP • Max 50 Mo</span>
+      </div>
+      <p class="privacy">Vos photos sont traitées sur le serveur et ne sont pas conservées durablement. Les fichiers temporaires sont supprimés automatiquement.</p>
+      <p id="upload-status" class="status" role="status"></p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="composer">
+      <div class="section-heading">
+        <h2>Composeur de planches DTF</h2>
+        <p>Vos visuels restent séparés du fichier de production. Choisissez ceux à placer, sans tri automatique par mode.</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <span class="step">1</span>
+          <h3>Banque de visuels — cette session</h3>
+        </div>
+        <p class="muted">PNG, JPG, WebP · 50 Mo/image · originaux non modifiés</p>
+        <p>Importez vos fichiers prêts à imprimer, ou ajoutez une photo tramée depuis son export ci-dessus. Aucun détourage automatique ici : un fond blanc opaque reste imprimable. Banque non sauvegardée entre les sessions ; gardez vos originaux.</p>
+        <div id="bank-dropzone" class="dropzone compact" tabindex="0" role="button" aria-label="Importer des visuels dans la banque">
+          <input id="bank-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <span>Déposez plusieurs images ici pour composer votre première planche.</span>
+        </div>
+        <div id="visual-bank" class="visual-bank"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <span class="step">2</span>
+          <h3>Réglages de la planche</h3>
+        </div>
+        <div class="settings-grid">
+          <label>Largeur utile (cm)
+            <input id="width-cm" type="number" value="58" min="1" step="0.1">
+          </label>
+          <label>Distance entre visuels (mm)
+            <input id="spacing-mm" type="number" value="10" min="0" step="1">
+          </label>
+          <label>Marge extérieure (mm)
+            <input id="margin-mm" type="number" value="10" min="0" step="1">
+          </label>
+          <label class="checkbox">
+            <input id="allow-rotation" type="checkbox">
+            Autoriser la rotation à 90°
+          </label>
+        </div>
+        <p class="help">58 cm par défaut pour réserver de la place à la bande quadri + blanc latérale sur votre laize de 59 cm. Cette bande reste gérée dans le logiciel d’impression.</p>
+        <p class="help">Placement automatique par rectangles, sans déformation ni réduction des dimensions. L’espacement inclut les marges transparentes du fichier. Maximum 200 exemplaires et 100 mégapixels par planche.</p>
+        <p class="help">TIFF CMJN à 300 DPI avec profil incorporé. La conversion peut modifier les couleurs : contrôlez avec votre profil et vos réglages RIP. Aucun miroir ajouté ; gérez-le dans le RIP.</p>
+        <button id="compute-button" class="primary" type="button">Calculer le placement</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <span class="step">3</span>
+          <h3>Placement et fichier de production</h3>
+        </div>
+        <p class="muted">Fond de visualisation uniquement</p>
+        <p>Sélectionnez vos visuels pour afficher leur placement.</p>
+        <div id="preview-placeholder" class="preview-placeholder">L’aperçu du placement apparaîtra ici.</div>
+        <img id="sheet-preview" class="sheet-preview" alt="Aperçu du placement de la planche DTF" hidden>
+        <div id="sheet-stats" class="sheet-stats" hidden></div>
+        <div class="actions">
+          <a id="white-link" class="secondary" target="_blank" rel="noopener" hidden>Consulter le canal blanc</a>
+          <a id="export-link" class="primary" download hidden>Télécharger le TIFF CMJN + blanc</a>
+        </div>
+        <p class="help">Aperçu du placement. Les cadres, numéros et le fond d’affichage ne sont pas imprimés. Le canal blanc du fichier final est consultable après génération.</p>
+      </section>
+    </section>
+    <div id="app-error" class="error" role="alert" hidden></div>
+  </main>
+
+  <footer class="container footer">Application locale de préparation DTF — les originaux ne sont pas modifiés.</footer>
+</body>
+</html>
